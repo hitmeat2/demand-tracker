@@ -1,0 +1,5 @@
+export const SAMPLE_LEARNING_DEMANDS_CSV = `Short Description,Event / Exercise,Event-Specific Demand,Observation Criteria,Assessed Unit,Warfighting Function
+"Satellite Relay Setup, Primary Link",Exercise Iron Compass,"Did the team establish primary SATCOM link within 15 minutes, including backup power?","Link verified green on network status log, generator load confirmed",3rd Signal Detachment,Command and Control
+Fuel Resupply Point Selection,Exercise Iron Compass,Was the forward refueling point positioned outside threat artillery range?,Grid coordinates plotted on tactical overlay with route clearance,704th Support Battalion,Sustainment
+Casualty Evacuation Comms Check,Exercise Iron Compass,"Did medical teams validate MEDEVAC 9-line transmission, relay, and acknowledgment?",9-line test message logged with response time under 3 minutes,Charlie Medical Company,Protection
+Counter-UAS Sensor Integration,Exercise Iron Compass,"Did air defense operators fuse radar tracks into the common operational picture?",Track correlation latency below 10 seconds across primary nodes,2nd Air Defense Battery,Fires`;
