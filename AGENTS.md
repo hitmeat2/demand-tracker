@@ -16,6 +16,13 @@ npm run build:standalone  # Run tsc + vite build and emit learning-demand-target
 npm run preview           # Preview production build locally
 ```
 
+## GitHub Remote
+- **Repository**: `https://github.com/hitmeat2/demand-tracker.git`
+- **Initial Push**:
+  ```bash
+  git push -u origin main --force
+  ```
+
 ## Directory Structure
 - `scripts/build-standalone.mjs`: Inlines `dist/` CSS and module JS into `learning-demand-targets-standalone.html`.
 - `src/types/index.ts`: Data models (`LearningDemandTarget`, `TargetCompletionState`, `CompletionMap`, `NotesMap`, `PersistedAppState`, `FilterStatus`).

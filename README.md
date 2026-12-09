@@ -17,3 +17,6 @@ npm run dev               # Start Vite dev server on http://localhost:3000
 npm run build             # TypeScript check + production build
 npm run build:standalone  # Build single-file learning-demand-targets-standalone.html
 ```
+
+## Repository
+- **GitHub**: [hitmeat2/demand-tracker](https://github.com/hitmeat2/demand-tracker)
