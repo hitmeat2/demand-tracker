@@ -14,6 +14,7 @@ Modelled directly on the battle-tested `SubtopicHoverCard` component and `2.13 L
 ---
 
 ## Table of Contents
+- [Documentation](#documentation)
 - [Why Learning Demand Targets?](#why-learning-demand-targets)
 - [Core Features](#core-features)
   - [1. Robust RFC 4180 CSV Ingestion & In-App Help](#1-robust-rfc-4180-csv-ingestion--in-app-help)
@@ -37,6 +38,27 @@ Modelled directly on the battle-tested `SubtopicHoverCard` component and `2.13 L
   - [Building the Production & Standalone Bundles](#building-the-production--standalone-bundles)
 - [Project Architecture & Directory Structure](#project-architecture--directory-structure)
 - [Repository & Source](#repository--source)
+
+---
+
+## Documentation
+
+This project follows the Web App Framework documentation set. Every document is mirrored to Obsidian as `LDT — <name>.md`.
+
+| Document | Repo file | For |
+|---|---|---|
+| Overview (this hub) | `README.md` | Everyone |
+| Agents Guide | `AGENTS.md` | Developers, AI agents |
+| Architecture & Data Model | `ARCHITECTURE.md` | Developers |
+| Debugging Index | `DEBUGGING_INDEX.md` | Devs, testers, bug reporters |
+| How To Run Locally | `HOW_TO_RUN_LOCALLY.md` | Developers |
+| How To Guide | `HOW_TO_GUIDE.md` | Operators |
+| New User Guide | `Informationals/New User Guide — Learning Demand Targets.md` | New users |
+| Executive Summary | `Informationals/Executive Summary — Learning Demand Targets.md` | Leadership, security |
+| Deployment Guide | `DEPLOYMENT_GUIDE.md` | Developers, hosts |
+| Session log | `session-log.md` | Developers, agents |
+
+Report bugs against the numbered items in `DEBUGGING_INDEX.md` (`1.1`–`13.5`) — for example "check `4.3` and `7.2`" — rather than describing them in prose.
 
 ---
 
@@ -111,7 +133,7 @@ This enables teams to clearly distinguish between a demand that occurred versus 
 - Comes with an automated inlining bundler (`scripts/build-standalone.mjs`).
 - Compiles the entire React application, CSS stylesheet, and Lucide SVG icon set into a single, self-contained HTML file:
   ```text
-  learning-demand-targets-standalone.html (~198 KB)
+  learning-demand-targets-standalone.html (193.7 KB)
   ```
 - Runs directly via `file://` protocol without a web server, Node.js, or internet connection.
 - Ready for zero-friction embedding into **Palantir Slate**, **Palantir Foundry Workshop**, offline field laptops, or shared network folders.
@@ -246,7 +268,7 @@ demand-tracker/
 ├── AGENTS.md                           # Developer guidelines & documentation sync rules
 ├── README.md                           # Project manual and technical overview
 ├── index.html                          # Vite HTML entry point
-├── learning-demand-targets-standalone.html # Portable inlined single-file distribution (~198 KB)
+├── learning-demand-targets-standalone.html # Portable inlined single-file distribution (193.7 KB)
 ├── package.json                        # Scripts & dependencies
 ├── package-lock.json                   # Dependency lockfile
 ├── tsconfig.json                       # TypeScript compiler options
