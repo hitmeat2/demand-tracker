@@ -4,6 +4,21 @@ Newest entries first. Each entry records what changed, what was verified, and wh
 
 ---
 
+## 2026-12-16 — README rebuilt on the framework's showcase Overview layout
+
+- **Changed:** `README.md` restructured into the framework's Overview layout (🌟 Overview → 🚀 Key Features → 📚 Documentation → 🎯 Card Status Lifecycle → 📑 CSV Data Schema → 🏗️ Architecture & Tech Stack → 🔒 Data, Privacy & Persistence → 📁 Project Directory Structure → 💻 Getting Started Locally → 🛠️ Build & Scripts → 📦 Standalone Single-File Edition → 📄 License & Source). No code changed, so no Debugging Index items moved.
+  - The nine old feature sections were consolidated into six, the table of contents was dropped, and a Documentation table covering all 11 docs (with wiki links and the `1.1`–`13.5` bug-reporting range) replaced the old bullet list.
+  - **Palantir Slate / Workshop references removed** per the framework rule; they named no code in this app. The `Unfinished` badge's "Slate" is a colour name and stays.
+  - Added: badge row, an ASCII architecture diagram, the storage/privacy section, a commented directory tree, and prerequisites plus clone/install/dev steps.
+  - Preserved: the Card Status Lifecycle table, both CSV schema tables and the export example.
+- **Build-script divergence stated plainly.** The script table now says `build` produces `dist/` and **`build:standalone` is the deliverable build**, because this app has not adopted the framework's `build` / `build:dist` split. Documenting the framework default here would have told the next person to ship a stale artifact. Conforming `package.json` remains an open option, deliberately not taken in a docs-only change.
+- **Docs updated:** `README.md`; Obsidian mirror `LDT — Overview.md` (previous version kept at `archive/LDT (pre-2026-12-16) — Overview.md`); `session-log.md`.
+- **Verified by script:** diagram lines all 72 chars; all 12 bold-backticked UI labels (`Load Sample`, `Paste CSV`, `Export CSV`, `Export Filtered (N)`, `Reset Checks`, `Clear Cards`, `Notes`, `Copy`, `Clear`, `All`, `Unfinished`, `Completed`) found in `src/`; both confirmation strings quoted verbatim from `App.tsx`; all three storage keys match `src/utils/storage.ts`; artifact 193.7 KB matches the file on disk; Debugging Index range ends at `13.5`; all 4 npm scripts documented and none invented; every directory-tree entry exists; all five quoted hex colours (`#020617`, `#2dd4bf`, `#38bdf8`, `#f59e0b`, `#10b981`) found in `src/`; built artifact confirmed to contain zero remote `href`/`src`; mirror byte-identical to the repo file.
+- **Handoff to file-merger:** Ready to commit. Take the file list from `git status --porcelain`, never from a written list. Suggested message: `docs: rebuild the Overview on the framework showcase layout`. **No `src/` change, so no rebuild is needed** — the committed `learning-demand-targets-standalone.html` is still current at 193.7 KB.
+- **Follow-ups:** Decide whether to adopt the framework `build` / `build:dist` split; the README must be re-synced if that happens.
+
+---
+
 ## 2026-12-13 — Framework doc set, offline fix, repository hand-over prep
 
 Work done while preparing all three framework apps to be handed to a dedicated Git/GitHub agent.

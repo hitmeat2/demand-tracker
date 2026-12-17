@@ -1,175 +1,136 @@
-# Learning Demand Targets (`demand-tracker`)
+# Learning Demand Targets
 
-[![React](https://img.shields.io/badge/React-18.3.1-blue.svg)](https://react.dev/)
+> **Turns a Learning Demands CSV into checkable observation cards with notes, filters and round-trip progress export.**  
+> **Deliverable:** `learning-demand-targets-standalone.html` (193.7 KB) — one self-contained HTML file. No install, no server, no account.  
+> **Project Folder:** `<app-root>`  
+> **Stack:** React 18 + TypeScript 5 + Vite 5 + `lucide-react`  
+> **Date:** December 2026  
+
+[![React](https://img.shields.io/badge/React-18.3.1-61dafb.svg)](https://react.dev/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.6.3-3178c6.svg)](https://www.typescriptlang.org/)
-[![Vite](https://img.shields.io/badge/Vite-5.4.11-646cff.svg)](https://vitejs.dev/)
-[![Lucide Icons](https://img.shields.io/badge/Lucide-React-f05032.svg)](https://lucide.dev/)
-[![Offline First](https://img.shields.io/badge/Architecture-100%25%20Client--Side-brightgreen.svg)](#air-gap--privacy-first-design)
-[![Standalone Bundle](https://img.shields.io/badge/Deliverable-Single--File%20HTML-teal.svg)](#single-file-standalone-bundle)
-
-A standalone, privacy-first, client-side React + TypeScript application for observers, analysts, exercise planners, and technical evaluators to track, note, and verify **Learning Demands** and **Observation Criteria** across multi-day field exercises and operational assessments.
-
-Modelled directly on the battle-tested `SubtopicHoverCard` component and `2.13 Learning Demands CSV` importer from **MP3 Transcriber**, this application converts dense, multi-column observation spreadsheets into an ergonomic, high-contrast card grid with dual-checkbox completion tracking, persistent per-card scratchpads, real-time filtering, and bidirectional CSV export.
+[![Vite](https://img.shields.io/badge/Vite-5.4.11-646cff.svg)](https://vite.dev/)
+[![Lucide Icons](https://img.shields.io/badge/Lucide-React-f56565.svg)](https://lucide.dev/)
+[![Client Side](https://img.shields.io/badge/Architecture-100%25%20Client--Side-brightgreen.svg)](#-data-privacy--persistence)
+[![Standalone Bundle](https://img.shields.io/badge/Deliverable-Single--File%20HTML-14b8a6.svg)](#-standalone-single-file-edition)
 
 ---
 
-## Table of Contents
-- [Documentation](#documentation)
-- [Why Learning Demand Targets?](#why-learning-demand-targets)
-- [Core Features](#core-features)
-  - [1. Robust RFC 4180 CSV Ingestion & In-App Help](#1-robust-rfc-4180-csv-ingestion--in-app-help)
-  - [2. Subtopic Card Grid Ergonomics](#2-subtopic-card-grid-ergonomics)
-  - [3. Drag-Select Text & One-Click Copying](#3-drag-select-text--one-click-copying)
-  - [4. Dedicated Per-Card Notes Pop-Up](#4-dedicated-per-card-notes-pop-up)
-  - [5. Dual-Check Completion Tracking](#5-dual-check-completion-tracking)
-  - [6. Deterministic FNV-1a Hashing & State Persistence](#6-deterministic-fnv-1a-hashing--state-persistence)
-  - [7. Real-Time Metrics, Multi-Faceted Filters & Search](#7-real-time-metrics-multi-faceted-filters--search)
-  - [8. Bidirectional CSV Progress Export](#8-bidirectional-csv-progress-export)
-  - [9. Single-File Standalone Distribution](#9-single-file-standalone-distribution)
-- [Card Status Lifecycle](#card-status-lifecycle)
-- [CSV Data Schema](#csv-data-schema)
-  - [Input Schema (Learning Demands 2.13)](#input-schema-learning-demands-213)
-  - [Exported Progress Schema](#exported-progress-schema)
-- [Operational Workflow](#operational-workflow)
-- [Air-Gap & Privacy-First Design](#air-gap--privacy-first-design)
-- [Getting Started](#getting-started)
-  - [Prerequisites](#prerequisites)
-  - [Installation & Dev Server](#installation--dev-server)
-  - [Building the Production & Standalone Bundles](#building-the-production--standalone-bundles)
-- [Project Architecture & Directory Structure](#project-architecture--directory-structure)
-- [Repository & Source](#repository--source)
+## 🌟 Overview
+
+**Learning Demand Targets** is a browser-native observation tracker for observers, analysts, exercise
+planners and technical evaluators. It converts dense, multi-column Learning Demands spreadsheets into
+an ergonomic, high-contrast card grid with dual-checkbox completion tracking, per-card scratchpads,
+real-time filtering, and CSV export that can be re-imported later with all progress intact.
+
+It runs entirely on the client side: an RFC 4180 parser reads the CSV, each row is fingerprinted with
+a deterministic FNV-1a hash so progress re-links on re-import, and checks and notes are written to
+browser `localStorage` on every change and rehydrated synchronously on load. The whole application
+ships as one self-contained HTML file that opens straight from disk.
+
+It exists because working a spreadsheet during active field operations fights you:
+
+- **Cramped cells** truncate the observation criteria exactly when they need reading.
+- **Accidental overwrites** and broken formulas mid-exercise.
+- **No clear visual completion state** between partially observed and fully satisfied targets.
+- **Lost notes and awkward clipboard copying** when moving observations into chat, logs or briefs.
 
 ---
 
-## Documentation
+## 🚀 Key Features
 
-This project follows the Web App Framework documentation set. Every document is mirrored to Obsidian as `LDT — <name>.md`.
+### 📥 1. RFC 4180 CSV Ingestion & In-App Help (`src/components/CsvImportBar.tsx`, `src/utils/csvParser.ts`, `src/utils/sampleCsv.ts`, `src/components/HowToGuideModal.tsx`)
+- **Four ways in:** Upload a `.csv` through the OS file picker, drag-and-drop onto the import zone, paste raw CSV via the **`Paste CSV`** modal, or click **`Load Sample`** to load four built-in Exercise Iron Compass rows.
+- **Parser resilience:** Handles UTF-8 byte-order marks, escaped quotation marks (`""`), embedded commas and multiline fields, extracts only the six core operational columns, and silently drops the rest.
+- **`Replace` vs. `Append`:** Wipe the deck with a fresh import, or merge new rows into an ongoing observation session.
+- **In-app help:** A `?` button in the header opens the scrollable **How-To Guide** modal, which closes on `Escape`.
+
+### 🃏 2. Card Ergonomics, Copying, Notes & Dual-Check Completion (`src/components/LearningDemandCard.tsx`, `src/components/CardNotesModal.tsx`, `src/utils/clipboard.ts`)
+- **Accident-proof highlighting:** Every text region (`Short Description`, `Event`, `Demand`, `Criteria`, `Unit`, `WFF`) is `user-select: text` and isolated from form labels, so dragging to highlight never toggles a checkbox.
+- **Two levels of copy:** A card-level **`Copy`** button formats the whole card — status tags and notes included — as clean plain text, and quick copy icons inside the **Demand** and **Observation Criteria** boxes copy a single snippet. Both use a `file://`-safe clipboard helper.
+- **Per-card notes:** A **`Notes`** button opens an isolated notepad modal and lights up teal `#2dd4bf` when observations are recorded; **`Clear`** empties it.
+- **Dual-check completion:** Independent **Event-Specific Demand** and **Observation Criteria** checkboxes, so a demand that merely occurred is distinguishable from one where every criterion was observed.
+
+### 🔎 3. Real-Time Metrics, Filters & Search (`src/components/FilterBar.tsx`, `src/App.tsx`)
+- **Live progress header:** Active card count, fully completed count, and an animated overall completion bar.
+- **Status tabs:** **`All`**, **`Unfinished`**, **`Completed`**.
+- **Deep search:** Case-insensitive full-text match across subtopics, events, demands, criteria, units, warfighting functions **and** observer notes.
+- **Dynamic dropdowns:** Auto-populated filters for **Event / Exercise**, **Assessed Unit** and **Warfighting Function**.
+- **Destructive controls confirm first:** **`Reset Checks`** ("Reset all Event-Specific Demand and Observation Criteria checkboxes to Unfinished?") and **`Clear Cards`** ("Clear all imported Learning Demand Target cards, checks, and notes from this browser?").
+
+### 💾 4. Deterministic Keying & Persistent Progress (`src/utils/storage.ts`, `src/utils/csvParser.ts`, `src/App.tsx`)
+- **Content-derived row keys:** Each imported row is normalized and hashed with 32-bit **FNV-1a** into `ldt_<hash>`; duplicate rows inside one file get collision-free `_1`, `_2` suffixes.
+- **Re-imports re-link:** Because keys come from content rather than row position, re-importing the same CSV — or a revised sheet containing the same targets — instantly restores every checked box and written note.
+- **Synchronous hydration:** State loads from `localStorage` during the initial React mount, so there is no layout shift or checkbox flicker.
+
+### 📤 5. Bidirectional CSV Progress Export (`src/components/FilterBar.tsx`, `src/utils/csvParser.ts`)
+- **Full export:** **`Export CSV`** writes `<OriginalFileName>_progress.csv`, preserving all original columns and appending `Demand Completed`, `Criteria Completed` and `Notes`.
+- **Filtered export:** **`Export Filtered (N)`** exports only the currently visible cards as `YYYY-MM-DD_<Event>_<SourceName>_filtered.csv`.
+- **Round-trip capable:** Any exported progress CSV can be re-imported later; the parser recognizes the completion and notes columns and restores the workspace.
+
+### 📦 6. Single-File Standalone Build (`scripts/build-standalone.mjs`, `vite.config.ts`)
+- **One portable artifact:** `npm run build:standalone` inlines the entire React app, CSS and Lucide icon set into `learning-demand-targets-standalone.html` (193.7 KB).
+- **Zero external requests:** No webfont, CDN or API call — the built file contains no remote `href` or `src` at all, so it runs from `file://` with no server, Node.js or internet connection.
+
+---
+
+## 📚 Documentation
+
+This project follows the Web App Framework documentation set. Every document is mirrored to Obsidian
+as `LDT — <name>.md`.
 
 | Document | Repo file | For |
 |---|---|---|
-| Overview (this hub) | `README.md` | Everyone |
-| Agents Guide | `AGENTS.md` | Developers, AI agents |
-| Architecture & Data Model | `ARCHITECTURE.md` | Developers |
-| Debugging Index | `DEBUGGING_INDEX.md` | Devs, testers, bug reporters |
-| How To Run Locally | `HOW_TO_RUN_LOCALLY.md` | Developers |
-| How To Guide | `HOW_TO_GUIDE.md` | Operators |
-| New User Guide | `Informationals/New User Guide — Learning Demand Targets.md` | New users |
-| Executive Summary | `Informationals/Executive Summary — Learning Demand Targets.md` | Leadership, security |
-| Deployment Guide | `DEPLOYMENT_GUIDE.md` | Developers, hosts |
+| [[LDT — Overview]] *(this hub)* | `README.md` | Everyone |
+| [[LDT — Agents Guide]] | `AGENTS.md` | Developers, AI agents |
+| [[LDT — Architecture & Data Model]] | `ARCHITECTURE.md` | Developers |
+| [[LDT — Debugging Index]] | `DEBUGGING_INDEX.md` | Devs, testers, bug reporters |
+| [[LDT — How To Run Locally]] | `HOW_TO_RUN_LOCALLY.md` | Developers |
+| [[LDT — How To Guide]] | `HOW_TO_GUIDE.md` | Operators |
+| [[LDT — New User Guide]] | `Informationals/New User Guide — Learning Demand Targets.md` | New users |
+| [[LDT — Executive Summary]] | `Informationals/Executive Summary — Learning Demand Targets.md` | Leadership, security |
+| [[LDT — Deployment Guide]] | `DEPLOYMENT_GUIDE.md` | Developers, hosts |
+| [[LDT — How-To Flowchart Image Prompt]] | *(Obsidian only)* | Whoever makes the onboarding poster |
 | Session log | `session-log.md` | Developers, agents |
 
-Report bugs against the numbered items in `DEBUGGING_INDEX.md` (`1.1`–`13.5`) — for example "check `4.3` and `7.2`" — rather than describing them in prose.
+Report bugs against the numbered items in `DEBUGGING_INDEX.md` (`1.1`–`13.5`) — for example
+"check `4.3` and `7.2`" — rather than describing them in prose.
 
 ---
 
-## Why Learning Demand Targets?
+## 🎯 Card Status Lifecycle
 
-During operational tests, military exercises, and large-scale technical evaluations, observer-controllers rely on heavy spreadsheets containing dozens of columns, dense paragraphs of observation criteria, and nested unit metadata. 
-
-Working directly in traditional spreadsheet software during active field operations poses significant friction:
-- **Cramped, hard-to-read cells** truncate critical observation criteria when viewed in the field.
-- **Accidental cell overwrites** or formulas breaking mid-exercise.
-- **Lack of clear visual completion states** between partially observed and fully satisfied targets.
-- **Lost notes and cumbersome clipboard copying** when moving observations into chat, daily logs, or command briefs.
-
-**Learning Demand Targets** transforms these raw CSV spreadsheets into clean, interactive tactical cards that live entirely in the browser, operate completely offline, and maintain your progress across restarts.
-
----
-
-## Core Features
-
-### 1. Robust RFC 4180 CSV Ingestion & In-App Help
-- **Multiple Import Modes:** Upload `.csv` files via OS file picker, drag-and-drop directly onto the import zone, paste raw CSV text via inline modal, or click **Load Sample** to instantly test with 4 built-in exercise target rows.
-- **Parser Resilience:** Implements an RFC 4180-compliant CSV parser (`csvParser.ts`) that handles UTF-8 Byte Order Marks (BOM), escaped quotation marks (`""`), embedded commas, and multiline row entries.
-- **Noise Reduction:** Automatically extracts only the 6 core operational fields, cleanly dropping dozens of unneeded spreadsheet columns.
-- **Replace vs. Append Mode:** Seamlessly switch between wiping the deck with fresh cards or appending new rows to an ongoing observation session.
-- **In-App Help Modal:** Includes an accessible `?` button in the header opening a complete, scrollable **How-To Guide** modal (`HowToGuideModal.tsx`) with keyboard escape handling.
-
-### 2. Subtopic Card Grid Ergonomics
-- High-contrast tactical theme styled with dark slate (`#020617`), vibrant teal headers (`#2dd4bf`), and clean border cues.
-- Responsive CSS auto-fit grid adapting seamlessly from laptop monitors to ultra-wide operations-center displays.
-- Card footers cleanly display operational metadata (`Assessed Unit` and `Warfighting Function (WFF)`).
-
-### 3. Drag-Select Text & One-Click Copying
-- **Accident-Proof Highlighting:** All text areas (`Short Description`, `Event`, `Demand`, `Criteria`, `Unit`, `WFF`) are styled with explicit `user-select: text` and are isolated from form labels. Observers can click, drag, and highlight text without inadvertently toggling checkboxes.
-- **Card-Level Copy:** A dedicated **Copy** button formats the entire card—including completion status tags and attached notes—into clean markdown/plain-text ready for chat or logs.
-- **Field-Level Copy:** Quick copy icons inside the **Demand** and **Observation Criteria** boxes allow instant one-click copying of individual criteria snippets.
-
-### 4. Dedicated Per-Card Notes Pop-Up
-- Every card features a **Notes** button (`CardNotesModal.tsx`) that lights up teal whenever active observations are recorded.
-- Opens an isolated modal notepad where observers can type freeform observations, paste clipboard text, click **Copy Notes** to extract them, or click **Clear** to wipe them.
-- Card notes persist synchronously in browser storage alongside target completion states.
-
-### 5. Dual-Check Completion Tracking
-Rather than treating a target as a binary toggle, each card provides independent verification for both critical facets:
-1. **Event-Specific Demand Checkbox**
-2. **Observation Criteria Checkbox**
-
-This enables teams to clearly distinguish between a demand that occurred versus one where all specific criteria were observed.
-
-### 6. Deterministic FNV-1a Hashing & State Persistence
-- **Deterministic Row Keys:** Every imported row is normalized and hashed using the 32-bit **FNV-1a** algorithm (`ldt_<hash>`). Identical rows get predictable fingerprints, while duplicate rows inside a single CSV receive collision-free sequential suffixes (`_1`, `_2`).
-- **Resilient Re-Imports:** Because keys are derived from content rather than arbitrary row indices, re-importing the same CSV—or importing a revised sheet containing the same targets—instantly re-links all previously checked boxes and written notes.
-- **Synchronous Hydration:** State hydrates synchronously from `localStorage` on initial React mount, completely eliminating layout shifts or checkbox flickering.
-
-### 7. Real-Time Metrics, Multi-Faceted Filters & Search
-- **Live Progress Header:** Displays active card count, fully completed count, and an animated overall check percentage progress bar.
-- **Status Tabs:** Filter instantly by **All**, **Unfinished** (partially or un-observed), or **Completed**.
-- **Deep Search:** Instant full-text search matching subtopics, events, demands, criteria, units, WFFs, and observer notes.
-- **Dynamic Dropdowns:** Auto-populated filter dropdowns for:
-  - **Event / Exercise**
-  - **Assessed Unit**
-  - **Warfighting Function**
-
-### 8. Bidirectional CSV Progress Export
-- **Full Export (`Export CSV`):** Generates `<OriginalFileName>_progress.csv` preserving all original columns while appending `Demand Completed`, `Criteria Completed`, and `Notes`.
-- **Targeted Filtered Export (`Export Filtered (N)`):** Exports only currently visible cards with an automated timestamped filename:
-  ```text
-  YYYY-MM-DD_<Event>_<SourceName>_filtered.csv
-  ```
-- **Round-Trip Capable:** Any exported progress CSV can be re-imported into the application at a later time; the parser automatically recognizes the completion and notes columns and restores the workspace.
-
-### 9. Single-File Standalone Distribution
-- Comes with an automated inlining bundler (`scripts/build-standalone.mjs`).
-- Compiles the entire React application, CSS stylesheet, and Lucide SVG icon set into a single, self-contained HTML file:
-  ```text
-  learning-demand-targets-standalone.html (193.7 KB)
-  ```
-- Runs directly via `file://` protocol without a web server, Node.js, or internet connection.
-- Ready for zero-friction embedding into **Palantir Slate**, **Palantir Foundry Workshop**, offline field laptops, or shared network folders.
-
----
-
-## Card Status Lifecycle
-
-The visual state of each card dynamically communicates its operational observation readiness:
+Each card's border and badge communicate its observation state:
 
 | State | Checkbox Status | Card Border | Status Badge | Meaning |
 |---|---|---|---|---|
-| **Unfinished** | 0 of 2 checked | Cyan (`#38bdf8`) | `Unfinished` (Slate) | Target has not been observed yet. |
-| **1/2 Done** | 1 of 2 checked | Amber (`#f59e0b`) | `1/2 Done` (Amber) | Partial observation (Demand or Criteria checked). |
-| **Completed** | 2 of 2 checked | Emerald (`#10b981`) | `Completed` (Emerald) | Fully observed and verified against criteria. |
+| **Unfinished** | 0 of 2 checked | Cyan `#38bdf8` | `Unfinished` (Slate) | Target has not been observed yet. |
+| **1/2 Done** | 1 of 2 checked | Amber `#f59e0b` | `1/2 Done` (Amber) | Partial observation — Demand or Criteria checked. |
+| **Completed** | 2 of 2 checked | Emerald `#10b981` | `Completed` (Emerald) | Fully observed and verified against criteria. |
+
+The grid sits on dark slate `#020617` with teal `#2dd4bf` card headers.
 
 ---
 
-## CSV Data Schema
+## 📑 CSV Data Schema
 
-### Input Schema (Learning Demands 2.13)
+### Input columns
 
-The parser matches column headers case-insensitively and tolerates whitespace variations. Any additional spreadsheet columns are safely ignored.
+Headers are matched case-insensitively and tolerate whitespace variation. Any additional spreadsheet
+columns are ignored.
 
-| Column Header | Required | Description | UI Card Placement |
+| Column Header | Required | Description | Card Placement |
 |---|---|---|---|
-| `Short Description` | **Yes** | Subtopic / primary title of the learning demand | Large teal header (`#2dd4bf`) |
-| `Event / Exercise` | Optional | Name or code of the tactical exercise or event | Subtitle context bar |
-| `Event-Specific Demand` | Optional | Specific operational challenge or task | Tracked Box #1 with checkbox |
-| `Observation Criteria` | Optional | Standards, conditions, and evaluation metrics | Tracked Box #2 with checkbox |
-| `Assessed Unit` | Optional | Military unit or organization being evaluated | Footer pill (`Assessed Unit:`) |
-| `Warfighting Function` | Optional | WFF domain (e.g., Command & Control, Fires, Intel) | Footer pill (`WFF:`) |
+| `Short Description` | **Yes** | Subtopic / primary title of the learning demand | Large teal header `#2dd4bf` |
+| `Event / Exercise` | Optional | Name or code of the exercise or event | Subtitle context bar |
+| `Event-Specific Demand` | Optional | Specific operational challenge or task | Tracked box #1, with checkbox |
+| `Observation Criteria` | Optional | Standards, conditions and evaluation metrics | Tracked box #2, with checkbox |
+| `Assessed Unit` | Optional | Unit or organization being evaluated | Footer pill (`Assessed Unit:`) |
+| `Warfighting Function` | Optional | WFF domain (e.g. Command & Control, Fires, Intel) | Footer pill (`WFF:`) |
 
-### Exported Progress Schema
+### Exported progress
 
-When clicking **Export CSV** or **Export Filtered (N)**, the application writes clean RFC 4180 CSV with quotes around fields containing commas or newlines:
+**`Export CSV`** and **`Export Filtered (N)`** write RFC 4180 CSV, quoting any field containing a
+comma or newline:
 
 ```csv
 Short Description,Event / Exercise,Event-Specific Demand,Observation Criteria,Assessed Unit,Warfighting Function,Demand Completed,Criteria Completed,Notes
@@ -178,126 +139,161 @@ Short Description,Event / Exercise,Event-Specific Demand,Observation Criteria,As
 
 ---
 
-## Operational Workflow
+## 🏗️ Architecture & Tech Stack
 
 ```text
-┌────────────────────────────────────────────────────────────────────────┐
-│ 1. INGESTION                                                          │
-│    Drag & drop Learning Demands CSV, paste text, or load sample.       │
-│    Choose Replace (new deck) or Append (merge into active session).    │
-└──────────────────────────────────┬─────────────────────────────────────┘
-                                   │
-                                   ▼
-┌────────────────────────────────────────────────────────────────────────┐
-│ 2. FIELD OBSERVATION & TRACKING                                        │
-│    - Review subtopic cards in high-contrast tactical view.             │
-│    - Highlight & copy text snippets directly into logs/chat.           │
-│    - Click "Notes" to record timestamped field observations.           │
-│    - Check off "Event-Specific Demand" and "Observation Criteria".     │
-└──────────────────────────────────┬─────────────────────────────────────┘
-                                   │
-                                   ▼
-┌────────────────────────────────────────────────────────────────────────┐
-│ 3. TRIAGE & FILTERING                                                  │
-│    - Filter by "Unfinished" to highlight remaining gaps.               │
-│    - Drill down by Event, Assessed Unit, or Warfighting Function.      │
-│    - Progress autosaves synchronously to browser localStorage.         │
-└──────────────────────────────────┬─────────────────────────────────────┘
-                                   │
-                                   ▼
-┌────────────────────────────────────────────────────────────────────────┐
-│ 4. REPORTING & EXPORT                                                  │
-│    - Export complete dataset: <Name>_progress.csv                      │
-│    - Export filtered view: YYYY-MM-DD_<Event>_<Name>_filtered.csv      │
-│    - Re-import exported files anytime with full state recovery.        │
-└────────────────────────────────────────────────────────────────────────┘
+┌──────────────────────────────────────────────────────────────────────┐
+│                      Browser Client (no server)                      │
+│                                                                      │
+│   ┌────────────────────────┐        ┌────────────────────────────┐   │
+│   │ CsvImportBar           │ ─────▶ │ Card grid                  │   │
+│   │ file / drop / paste /  │        │ (LearningDemandCard.tsx)   │   │
+│   │ Load Sample            │        │ dual checks, notes, copy   │   │
+│   └────────────────────────┘        └─────────────┬──────────────┘   │
+│      RFC 4180 parse +                             │ every change     │
+│      FNV-1a row keys                              ▼                  │
+│                            ┌────────────────────────────────────┐    │
+│                            │ localStorage (3 keys)              │    │
+│                            │ _v1_state / _v1_progress /         │    │
+│                            │ _v1_notes — hydrated on mount      │    │
+│                            └─────────────────┬──────────────────┘    │
+│                                              │                       │
+│      FilterBar: tabs, search, dropdowns ─────┤                       │
+│                                              ▼                       │
+│   ┌──────────────────────────────────────────────────────────────┐   │
+│   │ Export CSV  /  Export Filtered (N)  — re-importable          │   │
+│   └──────────────────────────────────────────────────────────────┘   │
+└──────────────────────────────────────────────────────────────────────┘
+```
+
+- **Frontend Core:** React 18.3.1, TypeScript 5.6.3, Vite 5.4.11
+- **UI & Icons:** Hand-written CSS in `src/index.css` (no CSS framework), `lucide-react`
+- **Client Storage:** `localStorage`, three keys under `learning_demand_targets_v1_`
+- **Bundling:** Vite production build plus `scripts/build-standalone.mjs`
+- **Backend:** None. No server, no database, no account, no telemetry.
+
+Full type definitions, the FNV-1a keying scheme and the component tree are in
+[[LDT — Architecture & Data Model]].
+
+---
+
+## 🔒 Data, Privacy & Persistence
+
+- **Everything stays in the browser.** No analytics, tracking pixels, CDNs, remote web fonts or API calls. `index.html` deliberately loads no webfont, and the built standalone file contains zero remote references.
+- **Storage keys used:**
+  - `learning_demand_targets_v1_state` — imported card definitions, source file name, import timestamp
+  - `learning_demand_targets_v1_progress` — deterministic row key → the two checkbox states
+  - `learning_demand_targets_v1_notes` — deterministic row key → note text
+- **Tied to the browser profile and the file's location.** Moving or renaming `learning-demand-targets-standalone.html`, or opening it in a different browser, starts with an empty deck.
+- **Private/Incognito windows clear storage when they close.** Use a normal browser profile for work you need to keep.
+
+---
+
+## 📁 Project Directory Structure
+
+```text
+<app-root>/
+├── README.md                               # This overview hub
+├── AGENTS.md                               # Developer & agent handbook + doc sync rule
+├── ARCHITECTURE.md                         # Types, keying, storage, component tree, build
+├── DEBUGGING_INDEX.md                      # Numbered feature inventory (1.1–13.5)
+├── HOW_TO_RUN_LOCALLY.md                   # Dev server, builds, troubleshooting
+├── HOW_TO_GUIDE.md                         # Complete operator manual
+├── DEPLOYMENT_GUIDE.md                     # Standalone file + static web server hosting
+├── session-log.md                          # Dated log of each working session
+├── Informationals/
+│   ├── New User Guide — Learning Demand Targets.md
+│   └── Executive Summary — Learning Demand Targets.md
+├── learning-demand-targets-standalone.html # Committed build output (193.7 KB)
+├── index.html                              # Vite entry point; loads no webfont, by design
+├── package.json                            # Dependencies & npm scripts
+├── tsconfig.json                           # TypeScript compiler options
+├── vite.config.ts                          # base './', dev server port 3000
+├── .gitattributes                          # eol=lf, so builds are reproducible in a clean clone
+├── scripts/
+│   └── build-standalone.mjs                # Inlines dist/ CSS & JS into the single-file HTML
+└── src/
+    ├── App.tsx                             # Shell: state, metrics, hydration, persistence
+    ├── main.tsx                            # React DOM entry point
+    ├── index.css                           # Global styles and tactical theme
+    ├── types/
+    │   └── index.ts                        # Target, completion and persisted-state models
+    ├── utils/
+    │   ├── storage.ts                      # Synchronous localStorage hydration & persistence
+    │   ├── csvParser.ts                    # RFC 4180 parser, FNV-1a fingerprints, exporter
+    │   ├── clipboard.ts                    # Clipboard write with execCommand fallback
+    │   └── sampleCsv.ts                    # Built-in four-card Exercise Iron Compass sample
+    └── components/
+        ├── CsvImportBar.tsx                # File picker, drop zone, paste, sample, help
+        ├── FilterBar.tsx                   # Tabs, search, dropdowns, exports, reset & clear
+        ├── LearningDemandCard.tsx          # Card, selectable text, dual checkboxes, copy
+        ├── CardNotesModal.tsx              # Per-card notepad: type, paste, copy, clear
+        └── HowToGuideModal.tsx             # Scrollable in-app operator manual
 ```
 
 ---
 
-## Air-Gap & Privacy-First Design
-
-Learning Demand Targets is engineered for sensitive, restricted, and air-gapped defense/enterprise environments:
-- **Zero Remote Network Requests:** No analytics, tracking pixels, CDNs, external web fonts, or remote API calls.
-- **Local Storage Only:** Data is stored strictly inside the operator's browser `localStorage`:
-  - `learning_demand_targets_v1_state` (Card definitions, source file, imported timestamp)
-  - `learning_demand_targets_v1_progress` (Deterministic key → checkbox states)
-  - `learning_demand_targets_v1_notes` (Deterministic key → note text)
-- **Zero Data Leakage:** When clearing cards or wiping browser data, no residual copies remain on any remote system.
-
----
-
-## Getting Started
+## 💻 Getting Started Locally
 
 ### Prerequisites
-- [Node.js](https://nodejs.org/) (v18.0.0 or higher recommended)
-- `npm` (v9 or higher)
+- **Node.js:** current LTS (20 or later)
+- **Package manager:** `npm` (v9+)
+- **Browser:** Google Chrome, Microsoft Edge, or Mozilla Firefox
 
-### Installation & Dev Server
-Clone the repository and install dependencies:
+### Installation & Development
 
-```bash
-git clone https://github.com/hitmeat2/demand-tracker.git
-cd demand-tracker
-npm install
-```
+1. **Clone the repository:**
+   ```bash
+   git clone https://github.com/hitmeat2/demand-tracker.git
+   cd demand-tracker
+   ```
+2. **Install dependencies:**
+   ```bash
+   npm install
+   ```
+3. **Start the dev server:**
+   ```bash
+   npm run dev
+   ```
+4. **Open in your browser:** [http://localhost:3000](http://localhost:3000) (Vite moves to `3001` if the port is busy).
 
-Start the local Vite development server with Hot Module Replacement (HMR):
-
-```bash
-npm run dev
-```
-
-Open your browser to `http://localhost:3000`.
-
-### Building the Production & Standalone Bundles
-
-| Target | Command | Output Artifact | Usage |
-|---|---|---|---|
-| **Web App** | `npm run build` | `dist/` | Standard static site hosting (NGINX, S3, GitHub Pages). |
-| **Standalone** | `npm run build:standalone` | `learning-demand-targets-standalone.html` | Portable single-file HTML for offline field use and Palantir Slate. |
-| **Preview** | `npm run preview` | `http://localhost:4173` | Local HTTP preview of the compiled `dist/` build. |
+Step-by-step setup and troubleshooting live in [[LDT — How To Run Locally]].
 
 ---
 
-## Project Architecture & Directory Structure
+## 🛠️ Build & Scripts
 
-```text
-demand-tracker/
-├── .gitignore                          # Git exclusions (node_modules, dist, .local)
-├── AGENTS.md                           # Developer guidelines & documentation sync rules
-├── README.md                           # Project manual and technical overview
-├── index.html                          # Vite HTML entry point
-├── learning-demand-targets-standalone.html # Portable inlined single-file distribution (193.7 KB)
-├── package.json                        # Scripts & dependencies
-├── package-lock.json                   # Dependency lockfile
-├── tsconfig.json                       # TypeScript compiler options
-├── vite.config.ts                      # Vite build configuration (port 3000)
-├── scripts/
-│   └── build-standalone.mjs           # Node script inlining dist/ CSS & JS into standalone HTML
-└── src/
-    ├── App.tsx                         # Master application state, header metrics & layout
-    ├── index.css                       # Global styles, Tailwind/CSS variables & theme rules
-    ├── main.tsx                        # React 18 DOM mount point
-    ├── types/
-    │   └── index.ts                    # TypeScript models (Target, CompletionState, Storage)
-    ├── utils/
-    │   ├── clipboard.ts                # Cross-browser clipboard copy with execCommand fallback
-    │   ├── csvParser.ts                # RFC 4180 CSV parser, FNV-1a fingerprinting & exporter
-    │   ├── sampleCsv.ts                # Built-in 4-card sample Exercise Iron Compass dataset
-    │   └── storage.ts                  # Synchronous localStorage hydration and persistence
-    └── components/
-        ├── CardNotesModal.tsx          # Pop-up modal for typing, pasting & copying card notes
-        ├── CsvImportBar.tsx            # Drag/drop, file picker, paste, sample & help controls
-        ├── FilterBar.tsx               # Status tabs, search, unit/WFF/event filters & CSV exports
-        ├── HowToGuideModal.tsx         # Scrollable in-app operator manual modal
-        └── LearningDemandCard.tsx      # Subtopic card, selectable text & dual checkboxes
-```
+> **Note:** this app has not yet adopted the framework's `build` / `build:dist` split. Here, `build`
+> produces `dist/` and **`build:standalone` is the script that emits the single-file HTML.**
+
+| Command | Description |
+|---|---|
+| `npm run dev` | Starts the Vite dev server with HMR on port `3000`. |
+| `npm run build` | `tsc && vite build` — production output in `dist/` only. |
+| `npm run build:standalone` | Runs `build`, then emits `learning-demand-targets-standalone.html`. **This is the deliverable build.** |
+| `npm run preview` | Serves `dist/` locally (default port `4173`) to test the production build. |
+
+**Rebuild with `npm run build:standalone` before any commit that changes `src/`** — the built
+`learning-demand-targets-standalone.html` is committed to this repo. `.gitattributes` pins `eol=lf`
+so a fresh clone rebuilds byte-identically.
 
 ---
 
-## Repository & Source
+## 📦 Standalone Single-File Edition
 
-- **GitHub Repository:** [https://github.com/hitmeat2/demand-tracker](https://github.com/hitmeat2/demand-tracker)
-- **Origin:** Modeled on the `SubtopicHoverCard` component from the **MP3 Transcriber** application ecosystem.
-- **License:** MIT
+`npm run build:standalone` produces `learning-demand-targets-standalone.html` (193.7 KB), the app's
+primary deliverable:
+
+- Inlines all CSS, JavaScript, the React runtime and the Lucide SVG icon set into one HTML file.
+- Makes **zero external requests** — verified: the built file contains no remote `href` or `src`.
+- Opens by double-clicking (`file://`), from a shared network folder, from an offline field laptop, or from any static web server.
+
+Hand-off instructions, hosting options and the verification checklist are in [[LDT — Deployment Guide]].
+
+---
+
+## 📄 License & Source
+
+- **Repository:** [https://github.com/hitmeat2/demand-tracker](https://github.com/hitmeat2/demand-tracker)
+- **License:** Private project — `package.json` sets `"private": true` and declares no licence.
+- **Origin:** Modeled on the `SubtopicHoverCard` component and the Learning Demands CSV importer from the MP3 Transcriber application.
